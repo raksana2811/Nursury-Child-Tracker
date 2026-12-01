@@ -1,0 +1,716 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Parent Dashboard | GUARDIA</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet Map CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        body {
+            background: #f1f7f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: linear-gradient(135deg, #087f83, #0da5a5);
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h1 {
+            margin-bottom: 12px;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(230px, 1fr)
+            );
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .dashboard-card .card-icon {
+            font-size: 35px;
+        }
+
+        .dashboard-card h3 {
+            margin: 15px 0 10px;
+            color: #173b43;
+        }
+
+        .dashboard-card p {
+            color: #71838a;
+            line-height: 1.6;
+        }
+
+        .dashboard-card a {
+            display: inline-block;
+            margin-top: 18px;
+            background: #078b8e;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .dashboard-card a:hover {
+            background: #066e72;
+        }
+
+        /* Parent Profile */
+        .profile-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+        }
+
+        .profile-section p {
+            margin-top: 12px;
+        }
+
+        /* Logout */
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .dashboard-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* GPS Section */
+        .gps-section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .gps-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .gps-heading h2 {
+            color: #173b43;
+            margin-bottom: 8px;
+        }
+
+        .gps-heading p {
+            color: #71838a;
+        }
+
+        .gps-demo-label {
+            background: #fff3cd;
+            color: #856404;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .gps-status {
+            background: #e6f7ee;
+            color: #16834a;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 12px;
+            z-index: 1;
+        }
+
+        .gps-details {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(160px, 1fr)
+            );
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .gps-details div {
+            background: #f1f7f7;
+            padding: 17px;
+            border-radius: 10px;
+        }
+
+        .gps-details strong {
+            color: #087f83;
+        }
+
+        .gps-details p {
+            margin-top: 9px;
+            color: #173b43;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .gps-alert {
+            margin-top: 18px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #e6f7ee;
+            color: #16834a;
+            font-weight: bold;
+        }
+
+        .demo-note {
+            font-size: 12px;
+            color: #71838a;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .gps-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .gps-controls button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: white;
+            background: #078b8e;
+        }
+
+        .gps-controls button:hover {
+            background: #066e72;
+        }
+
+        .gps-controls .stop-btn {
+            background: #e74c3c;
+        }
+
+        .gps-controls .stop-btn:hover {
+            background: #c0392b;
+        }
+
+        /* SOS Section */
+        .sos-section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+
+        .sos-section h2 {
+            color: #c0392b;
+            margin-bottom: 12px;
+        }
+
+        .sos-section p {
+            color: #71838a;
+            line-height: 1.6;
+        }
+
+        .sos-button {
+            background: #e53935;
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .sos-button:hover {
+            background: #c62828;
+        }
+
+        .sos-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .sos-message {
+            margin-top: 18px;
+            padding: 14px;
+            border-radius: 8px;
+            background: #f1f7f7;
+            color: #173b43;
+        }
+
+        .sos-message.active {
+            background: #fdecea;
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        /* Sound Alert Section */
+        .sound-controls {
+            margin-top: 20px;
+            padding: 18px;
+            background: #f1f7f7;
+            border-radius: 10px;
+        }
+
+        .enable-sound-btn {
+            background: #087f83;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .enable-sound-btn:hover {
+            background: #066e72;
+        }
+
+        #soundStatus {
+            margin-top: 12px;
+            color: #173b43;
+        }
+
+        /* Emergency Alert History */
+        .history-section {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .history-section h2 {
+            color: #173b43;
+            margin-bottom: 15px;
+        }
+
+        .history-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .history-item {
+            background: #fff5f4;
+            border-left: 5px solid #e53935;
+            border-radius: 9px;
+            padding: 15px;
+        }
+
+        .history-item p {
+            margin: 6px 0;
+            color: #173b43;
+        }
+
+        .history-item .history-meta {
+            color: #71838a;
+            font-size: 13px;
+        }
+
+        .history-empty,
+        .history-error {
+            background: #f1f7f7;
+            color: #71838a;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        /* Mobile Responsive */
+        @media(max-width: 600px) {
+            .welcome-section {
+                padding: 25px;
+            }
+
+            .gps-section,
+            .sos-section,
+            .history-section {
+                padding: 17px;
+            }
+
+            #map {
+                height: 320px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <header class="navbar">
+
+        <a href="dashboard.html" class="brand">
+            🛡️ GUARDIA
+        </a>
+
+        <nav class="nav-links">
+
+            <a href="dashboard.html">Dashboard</a>
+
+            <a href="children.html">Children</a>
+
+            <a href="features.html">Features</a>
+
+            <button class="logout-btn" id="logoutBtn">
+                Logout
+            </button>
+
+        </nav>
+
+    </header>
+
+    <main class="dashboard-container">
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+
+            <div class="dashboard-top">
+
+                <div>
+
+                    <h1>
+                        Welcome,
+                        <span id="parentName">Parent</span>! 👋
+                    </h1>
+
+                    <p>
+                        Welcome to your GUARDIA Child Safety Dashboard.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Dashboard Cards -->
+        <h2>Parent Dashboard</h2>
+
+        <p>Manage your children's safety from one place.</p>
+
+        <section class="dashboard-grid">
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">👶</div>
+
+                <h3>My Children</h3>
+
+                <p>
+                    View and manage your registered children's profiles.
+                </p>
+
+                <a href="children.html">
+                    Manage Children
+                </a>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">📍</div>
+
+                <h3>Live Location</h3>
+
+                <p>
+                    View the simulated GPS location of your child.
+                </p>
+
+                <a href="#gpsTracking">
+                    Track Location
+                </a>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">🚨</div>
+
+                <h3>Emergency Alerts</h3>
+
+                <p>
+                    View child safety and emergency alert information.
+                </p>
+
+                <a href="#sosSection">
+                    View SOS
+                </a>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <div class="card-icon">🛡️</div>
+
+                <h3>Safe Zones</h3>
+
+                <p>
+                    Monitor whether the simulated child is inside the safe zone.
+                </p>
+
+                <a href="#gpsTracking">
+                    Manage Safety
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- GPS Tracking Section -->
+        <section class="gps-section" id="gpsTracking">
+
+            <div class="gps-heading">
+
+                <div>
+
+                    <h2>📍 Live Child Location</h2>
+
+                    <p>GUARDIA GPS Safety Monitoring System</p>
+
+                </div>
+
+                <span class="gps-demo-label">
+                    DEMO GPS
+                </span>
+
+            </div>
+
+            <div class="gps-status" id="gpsStatus">
+                🟢 GPS Simulator Connected
+            </div>
+
+            <!-- Map -->
+            <div id="map"></div>
+
+            <!-- GPS Information -->
+            <div class="gps-details">
+
+                <div>
+
+                    <strong>Latitude</strong>
+
+                    <p id="latitude">6.927100</p>
+
+                </div>
+
+                <div>
+
+                    <strong>Longitude</strong>
+
+                    <p id="longitude">79.861200</p>
+
+                </div>
+
+                <div>
+
+                    <strong>Safety Status</strong>
+
+                    <p id="safetyStatus">Checking...</p>
+
+                </div>
+
+                <div>
+
+                    <strong>GPS Device</strong>
+
+                    <p>GUARDIA WATCH - DEMO</p>
+
+                </div>
+
+            </div>
+
+            <!-- GPS Alerts -->
+            <p class="gps-alert" id="gpsAlert">
+                Monitoring simulated child location.
+            </p>
+
+            <!-- GPS Controls -->
+            <div class="gps-controls">
+
+                <button type="button" id="startGPS">
+                    Start Simulation
+                </button>
+
+                <button type="button" id="stopGPS" class="stop-btn">
+                    Stop Simulation
+                </button>
+
+            </div>
+
+            <p class="demo-note">
+                IMPORTANT: This is simulated GPS information for
+                academic project demonstration. It does not show
+                an actual child's location or connect to a physical
+                GPS watch.
+            </p>
+
+        </section>
+
+        <!-- Emergency SOS Section -->
+        <section class="sos-section" id="sosSection">
+
+            <h2>🚨 Emergency SOS</h2>
+
+            <p>
+                Emergency button for the child to request immediate help.
+            </p>
+
+            <button
+                type="button"
+                class="sos-button"
+                id="sosButton"
+            >
+                🚨 SEND SOS ALERT
+            </button>
+
+            <p class="sos-message" id="sosMessage">
+                No emergency alert.
+            </p>
+
+            <!-- Emergency Sound Controls -->
+            <div class="sound-controls">
+
+                <h3>🔊 Emergency Sound Alert</h3>
+
+                <p>
+                    Enable sound to hear an alert when a new SOS
+                    emergency is received.
+                </p>
+
+                <button
+                    type="button"
+                    class="enable-sound-btn"
+                    id="enableSoundBtn"
+                >
+                    🔊 Enable Emergency Sound
+                </button>
+
+                <p id="soundStatus" aria-live="polite">
+                    Sound is not enabled.
+                </p>
+
+            </div>
+
+            <p class="demo-note">
+                SOS alerts are saved to the logged-in parent's Firestore account.
+                This demo does not send SMS or contact emergency services.
+            </p>
+
+        </section>
+
+        <!-- Emergency Alert History -->
+        <section class="history-section" id="alertHistorySection">
+
+            <h2>📋 Emergency Alert History</h2>
+
+            <div
+                id="alertHistory"
+                class="history-list"
+                aria-live="polite"
+            >
+                <p class="history-empty">
+                    Loading emergency alerts...
+                </p>
+            </div>
+
+        </section>
+
+        <!-- Parent Account Details -->
+        <section class="profile-section">
+
+            <h2>Parent Account Details</h2>
+
+            <p>
+                <strong>Name:</strong>
+                <span id="profileName">Loading...</span>
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                <span id="profileEmail">Loading...</span>
+            </p>
+
+            <p>
+                <strong>Account:</strong> Parent
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Leaflet Map JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Firebase Dashboard JavaScript -->
+    <script type="module" src="dashboard.js"></script>
+
+    <!-- GPS Simulation JavaScript -->
+    <script src="gps-demo.js"></script>
+
+    <!-- Firebase SOS JavaScript -->
+    <script type="module" src="sos.js"></script>
+
+    <!-- Emergency Alert History JavaScript -->
+    <script type="module" src="alert-history.js"></script>
+
+    <!-- Emergency Sound Alert JavaScript -->
+    <script type="module" src="sound-alert.js"></script>
+
+</body>
+</html>

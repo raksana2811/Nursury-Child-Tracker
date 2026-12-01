@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Children | GUARDIA</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #f1f7f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .children-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .children-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .add-child-btn, .save-btn {
+            background: #078b8e;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .child-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            display: none;
+        }
+
+        .child-form input, .child-form select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 18px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+        }
+
+        .child-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .child-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .child-card h3 {
+            color: #087f83;
+            margin-bottom: 12px;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 9px 14px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        #message {
+            margin: 12px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="dashboard.html" class="brand">🛡️ GUARDIA</a>
+    <nav class="nav-links">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="children.html">My Children</a>
+        <a href="features.html">Features</a>
+    </nav>
+</header>
+
+<main class="children-container">
+
+    <div class="children-header">
+        <div>
+            <h1>My Children 👶</h1>
+            <p>Manage your children's profiles securely.</p>
+        </div>
+
+        <button class="add-child-btn" id="showFormBtn">
+            + Add Child
+        </button>
+    </div>
+
+    <section class="child-form" id="childForm">
+
+        <h2>Add Child Details</h2>
+
+        <form id="addChildForm">
+            <input type="hidden" id="childId">
+
+            <label>Child's Full Name</label>
+            <input type="text" id="childName"
+                   placeholder="Enter child's name" required>
+
+            <label>Date of Birth</label>
+            <input type="date" id="childDOB" required>
+
+            <label>Gender</label>
+            <select id="childGender" required>
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <button type="submit" class="save-btn">
+                Save Child
+            </button>
+
+            <button type="button" class="delete-btn" id="cancelBtn">
+                Cancel
+            </button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </section>
+
+<section class="child-form" style="display:block;">
+    <h2>📍 Child Safety GPS</h2>
+
+    <p id="gpsStatus">Location not detected yet.</p>
+
+    <button type="button" class="add-child-btn" id="getLocationBtn">
+        Get Current GPS Location
+    </button>
+
+    <p id="latitude"></p>
+    <p id="longitude"></p>
+
+    <a id="mapLink" href="#" target="_blank"
+       style="display:none;">
+        View Location on Google Maps
+    </a>
+</section>
+
+
+    <h2>Registered Children</h2>
+
+    <div class="child-list" id="childList">
+        <p>Loading children...</p>
+    </div>
+
+</main>
+
+<script type="module" src="children.js"></script>
+
+</body>
+</html>
